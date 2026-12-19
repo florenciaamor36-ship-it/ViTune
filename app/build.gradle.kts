@@ -15,7 +15,7 @@ android {
     namespace = appId
     compileSdk { version = release(37) { minorApiLevel = 2 } }
 
-    val abis = listOf("arm64-v8a", "x86_64")
+    val abis = listOf("arm64-v8a")
     val cmakeVersion = "4.1.2"
     ndkVersion = "30.0.16248370"
 
@@ -43,9 +43,9 @@ android {
 
     splits {
         abi {
-            isEnable = true
+            isEnable = false
             reset()
-            isUniversalApk = false
+            isUniversalApk = true
         }
     }
 
