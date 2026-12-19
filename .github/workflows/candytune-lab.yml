@@ -1,0 +1,28 @@
+name: CandyTune Lab Android build
+on:
+  push:
+    branches: [ feature/candytune-vitune-base ]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: android-actions/setup-android@v4
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Install Android SDK, NDK and CMake
+        run: sdkmanager 'platforms;android-37' 'build-tools;37.0.0' 'ndk;30.0.16248370' 'cmake;4.1.2'
+      - name: Build debug APK
+        run: ./gradlew --no-daemon --max-workers=2 :app:assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CandyTune-Lab-debug
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
