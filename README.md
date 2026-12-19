@@ -1,7 +1,7 @@
 <div align="center">
     <img src="./app/src/main/ic_launcher-playstore.png" width="128" height="128" style="display: block; margin: 0 auto"/>
-    <h1>ViTune</h1>
-    <p>An Android application for seamless music streaming</p>
+    <h1>CandyTune Lab</h1>
+    <p>Experimental CandyTune fork based on ViTune; player foundation first, source adapters in progress</p>
 </div>
 
 ---
@@ -66,3 +66,13 @@ way associated with YouTube, Google LLC or any of its affiliates and subsidiarie
 
 Any trademark, service mark, trade name, or other intellectual property rights used in this project
 are owned by the respective owners.
+
+
+## CandyTune Lab provenance
+This experimental CandyTune base is adapted from ViTune, © its upstream contributors, distributed under GNU GPL-3.0. Upstream source: https://github.com/bartoostveen/ViTune. This is an independent fork, not endorsed by upstream authors or YouTube/Google. The CandyTune package and app label are separate. Source adapters for SoundCloud, YouTube, YouTube Music and PeerTube are not yet integrated in this starter snapshot. The full corresponding source and dependency notices must accompany any distributed binary under GPL-3.0.
+
+
+## CandyTune Lab status
+This is an experimental fork intended to replace the broken CandyTune player foundation. The upstream ViTune app contributes an Android playback service, queue, local library, multi-type search, thumbnails, preferences and background controls under GPL-3.0. Attribution and the full `LICENSE` remain included. The source adapters for SoundCloud, YouTube, YouTube Music and PeerTube are **not integrated yet**; do not treat the current branch as a finished CandyTune app.
+
+Upstream: https://github.com/bartoostveen/ViTune. Independent fork; not affiliated with or endorsed by ViTune or YouTube/Google.
