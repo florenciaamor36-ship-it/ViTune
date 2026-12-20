@@ -1406,16 +1406,34 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
                     }?.getOrNull()
                     val youtubeFormat = body?.streamingData?.highestQualityFormat
 
-                    val info = runCatching {
-                        Dependencies.runDownload(mediaId)
-                    }.mapCatching {
-                        YouTubeDLResponse.fromString(it)
-                    }.also { it.exceptionOrNull()?.printStackTrace() }.getOrNull()
-                    if (info?.id != mediaId) throw VideoIdMismatchException()
-                    val format = info.formats?.firstOrNull { it.formatId == info.formatId }
+                    // Prefer the official Innertube player response, but only for the exact
+                    // requested id. Some yt-dlp clients may return a secondary/remapped id;
+                    // never play that unrelated stream for this queued media item.
+                    val exactInnertubeFormat = body
+                        ?.takeIf { it.videoDetails?.videoId == mediaId }
+                        ?.streamingData
+                        ?.highestQualityFormat
+                        ?.takeIf { it.mimeType.startsWith("audio/") && it.url?.startsWith("https://") == true }
+                    val info = if (exactInnertubeFormat == null) {
+                        runCatching { Dependencies.runDownload(mediaId) }
+                            .mapCatching { YouTubeDLResponse.fromString(it) }
+                            .also { it.exceptionOrNull()?.printStackTrace() }
+                            .getOrNull()
+                    } else null
+                    if (info != null && info.id != mediaId) throw VideoIdMismatchException()
+                    if (info == null && exactInnertubeFormat == null) throw UnplayableException()
+                    val format = info?.formats?.firstOrNull { it.formatId == info.formatId }
 
-                    val uri =
-                        runCatching { info.url?.toUri() }.getOrNull() ?: throw UnplayableException()
+                    val uri = when {
+                        exactInnertubeFormat != null -> exactInnertubeFormat.url?.toUri()
+                        info?.id == mediaId -> info.url?.toUri()
+                        else -> null
+                    } ?: throw UnplayableException()
+                    val contentLength = info?.fileSize ?: exactInnertubeFormat?.contentLength
+                    val formatId = info?.formatId?.toIntOrNull() ?: exactInnertubeFormat?.itag
+                    val contentMime = exactInnertubeFormat?.mimeType
+                    val bitrate = format?.abr?.let { it * 1000 }?.toLong() ?: exactInnertubeFormat?.bitrate
+                    val lastModified = exactInnertubeFormat?.lastModified
 
                     val mediaItem = runCatching {
                         runBlocking(Dispatchers.IO) { findMediaItem(mediaId) }
@@ -1442,12 +1460,12 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
                             Database.insert(
                                 Format(
                                     songId = mediaId,
-                                    itag = info.formatId?.toIntOrNull(),
-                                    mimeType = youtubeFormat?.mimeType,
-                                    bitrate = format?.abr?.let { it * 1000 }?.toLong(),
+                                    itag = formatId,
+                                    mimeType = contentMime ?: youtubeFormat?.mimeType,
+                                    bitrate = bitrate,
                                     loudnessDb = body?.playerConfig?.audioConfig?.normalizedLoudnessDb,
-                                    contentLength = info.fileSize,
-                                    lastModified = youtubeFormat?.lastModified
+                                    contentLength = contentLength,
+                                    lastModified = lastModified ?: youtubeFormat?.lastModified
                                 )
                             )
                         }
@@ -1455,13 +1473,13 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
 
                     uriCache.push(
                         key = mediaId,
-                        meta = info.fileSize,
+                        meta = contentLength,
                         uri = uri
                     )
 
                     dataSpec
                         .withUri(uri)
-                        .ranged(info.fileSize)
+                        .ranged(contentLength)
                 }
             }
         }.handleUnknownErrors {
