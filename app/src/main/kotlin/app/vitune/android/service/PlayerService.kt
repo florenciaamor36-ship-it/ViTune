@@ -1368,6 +1368,9 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
                 shouldCache = { !it.isLocal }
             )
         ) { dataSpec ->
+            // External NewPipe engines provide a resolved direct stream URL; only YouTube
+            // video-ID items should enter the Innertube/yt-dlp resolver below.
+            if (!dataSpec.uri.toString().startsWith("https://youtube.com/watch?v=")) return@Factory dataSpec
             val mediaId = dataSpec.key?.removePrefix("https://youtube.com/watch?v=")
                 ?: error("A key must be set")
 

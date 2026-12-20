@@ -85,10 +85,12 @@ fun SearchResultScreen(query: String, onSearchAgain: () -> Unit) {
                     tab(2, R.string.artists, R.drawable.person)
                     tab(3, R.string.videos, R.drawable.film)
                     tab(4, R.string.playlists, R.drawable.playlist)
+                    tab(5, R.string.external_engines, R.drawable.musical_notes)
                 }
             ) { tabIndex ->
                 saveableStateHolder.SaveableStateProvider(tabIndex) {
                     when (tabIndex) {
+                        5 -> ExternalEnginesPage(query = query)
                         0 -> ItemsPage(
                             tag = "searchResults/$query/songs",
                             provider = { continuation ->

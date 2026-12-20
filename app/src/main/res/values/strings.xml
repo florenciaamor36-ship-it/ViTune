@@ -112,6 +112,9 @@
     <string name="media_permission_declined">Permission declined, please grant media permissions in the settings of your device.</string>
     <string name="open_settings">Open settings</string>
     <string name="no_items_found">No items found</string>
+    <string name="external_engines">Online engines</string>
+    <string name="searching_external_engines">Searching online engines…</string>
+    <string name="external_playback_error">Could not play this result</string>
     <string name="no_search_results">No results found. Please try a different query or category</string>
     <string name="no_browser_installed">Couldn\'t find an application to browse the internet</string>
     <string name="no_equalizer_installed">Couldn\'t find an application to equalize audio</string>

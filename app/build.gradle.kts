@@ -230,6 +230,7 @@ dependencies {
     implementation(projects.providers.common)
     implementation(projects.providers.github)
     implementation(projects.providers.innertube)
+    implementation("com.github.TeamNewPipe:NewPipeExtractor:v0.27.2")
     implementation(projects.providers.kugou)
     implementation(projects.providers.lrclib)
     implementation(projects.providers.piped)
