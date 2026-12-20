@@ -37,7 +37,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private val engines = listOf("YouTube Music", "YouTube", "SoundCloud", "PeerTube")
+private val engines = listOf("YouTube Music")
 
 @Composable
 fun ExternalEnginesPage(query: String) {
@@ -66,10 +66,10 @@ fun ExternalEnginesPage(query: String) {
     LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         item {
             Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
-                Text("Búsqueda online por motor con NewPipe; tocá un resultado para reproducirlo.", style = MaterialTheme.typography.bodySmall)
+                Text("YouTube Music · NewPipe · reproducción online", style = MaterialTheme.typography.bodySmall)
                 if (loading) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
                     CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                    Text(" Buscando YouTube Music, YouTube, SoundCloud y PeerTube…", style = MaterialTheme.typography.bodySmall)
+                    Text(" Buscando en YouTube Music…", style = MaterialTheme.typography.bodySmall)
                 }
                 errors.forEach { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
                 if (!loading && results.isEmpty() && errors.size < engines.size) {

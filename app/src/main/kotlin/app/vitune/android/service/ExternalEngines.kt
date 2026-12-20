@@ -63,14 +63,11 @@ object ExternalEngines {
         require(query.isNotBlank())
         init()
         val serviceName = when (engine) {
-            "YouTube" -> "YouTube"
             "YouTube Music" -> "YouTube"
-            "SoundCloud" -> "SoundCloud"
-            "PeerTube" -> "PeerTube"
             else -> error("Motor no admitido: $engine")
         }
         val service = NewPipe.getService(serviceName)
-        val filters = if (engine == "YouTube Music") listOf(YoutubeSearchQueryHandlerFactory.MUSIC_SONGS) else emptyList()
+        val filters = listOf(YoutubeSearchQueryHandlerFactory.MUSIC_SONGS)
         val handler = service.searchQHFactory.fromQuery(query, filters, "")
         val info = synchronized(lock) { SearchInfo.getInfo(service, handler) }
         return info.relatedItems.filterIsInstance<StreamInfoItem>().take(25).map { item ->
