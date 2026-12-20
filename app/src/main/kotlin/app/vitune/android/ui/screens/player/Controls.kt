@@ -233,7 +233,7 @@ private fun ModernControls(
     setLikedAt: (Long?) -> Unit,
     playButtonRadius: Dp,
     modifier: Modifier = Modifier,
-    controlHeight: Dp = 64.dp
+    controlHeight: Dp = 48.dp
 ) {
     val previousButtonContent: @Composable RowScope.() -> Unit = {
         SkipButton(

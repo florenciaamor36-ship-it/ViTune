@@ -34,7 +34,7 @@ fun BigIconButton(
             if (onClick == null) it else it.clickable(onClick = onClick)
         }
         .background(backgroundColor)
-        .height(64.dp),
+        .height(48.dp),
     contentAlignment = Alignment.Center
 ) {
     Image(

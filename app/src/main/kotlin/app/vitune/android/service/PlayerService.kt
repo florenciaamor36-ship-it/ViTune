@@ -1404,7 +1404,14 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
                     val body = runBlocking(Dispatchers.IO) {
                         Innertube.player(PlayerBody(videoId = mediaId))
                     }?.getOrNull()
-                    val youtubeFormat = body?.streamingData?.highestQualityFormat
+                    val youtubeFormat = body
+                        ?.streamingData
+                        ?.adaptiveFormats
+                        ?.filter { it.mimeType.startsWith("audio/") && it.url?.startsWith("https://") == true }
+                        ?.let { formats ->
+                            formats.findLast { it.itag == 251 || it.itag == 140 }
+                                ?: formats.maxByOrNull { it.bitrate ?: 0L }
+                        }
 
                     // Prefer the official Innertube player response, but only for the exact
                     // requested id. Some yt-dlp clients may return a secondary/remapped id;
@@ -1412,8 +1419,12 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
                     val exactInnertubeFormat = body
                         ?.takeIf { it.videoDetails?.videoId == mediaId }
                         ?.streamingData
-                        ?.highestQualityFormat
-                        ?.takeIf { it.mimeType.startsWith("audio/") && it.url?.startsWith("https://") == true }
+                        ?.adaptiveFormats
+                        ?.filter { it.mimeType.startsWith("audio/") && it.url?.startsWith("https://") == true }
+                        ?.let { formats ->
+                            formats.findLast { it.itag == 251 || it.itag == 140 }
+                                ?: formats.maxByOrNull { it.bitrate ?: 0L }
+                        }
                     val info = if (exactInnertubeFormat == null) {
                         runCatching { Dependencies.runDownload(mediaId) }
                             .mapCatching { YouTubeDLResponse.fromString(it) }
