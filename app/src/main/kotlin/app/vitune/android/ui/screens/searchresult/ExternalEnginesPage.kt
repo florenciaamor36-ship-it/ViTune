@@ -86,6 +86,7 @@ fun ExternalEnginesPage(query: String) {
                             val mediaItem = MediaItem.Builder()
                                 .setMediaId(track.sourceUrl)
                                 .setUri(audioUrl)
+                                .setCustomCacheKey("external:${track.sourceUrl}")
                                 .setMediaMetadata(
                                     MediaMetadata.Builder()
                                         .setTitle(track.title)
